@@ -1,0 +1,26 @@
+{
+	"name": "Nix",
+	"image": "nixos/nix:2.35.6",
+	"cache": ["/nix", "/root/.cache/nix"],
+	"env": { "NIX_CONFIG": "experimental-features = nix-command flakes" },
+	"timeout": "45m",
+	"run": [
+		"|",
+		{
+			"name": "Format",
+			"run": [
+				"|",
+				{ "name": "Nix", "run": "nix fmt -- --ci" },
+				{
+					"name": "Justfile",
+					"run": "nix shell --inputs-from path:. nixpkgs#just -c just --fmt --check --unstable"
+				}
+			]
+		},
+		{
+			"name": "Lint",
+			"run": "nix shell --inputs-from path:. nixpkgs#statix nixpkgs#deadnix -c sh -c 'statix check . && deadnix --fail --no-lambda-pattern-names --no-lambda-arg .'"
+		},
+		{ "name": "Flake check", "run": "nix flake check path:. --no-build" }
+	]
+}

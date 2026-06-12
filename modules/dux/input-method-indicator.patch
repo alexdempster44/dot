@@ -1,0 +1,86 @@
+--- a/Modules/DBar/Widgets/ControlCenterButton.qml	2026-12-16 00:00:00.000000000 +0000
++++ b/Modules/DBar/Widgets/ControlCenterButton.qml	2026-12-16 00:00:00.000000000 +0000
+@@ -45,10 +45,19 @@
+     property var _vMic: null
+     property var _interactionDelegates: []
+-    readonly property var defaultControlCenterGroupOrder: ["network", "vpn", "bluetooth", "audio", "microphone", "brightness", "battery", "printer", "screenSharing", "idleInhibitor", "doNotDisturb"]
++    readonly property var defaultControlCenterGroupOrder: ["inputMethod", "network", "vpn", "bluetooth", "audio", "microphone", "brightness", "battery", "printer", "screenSharing", "idleInhibitor", "doNotDisturb"]
+     readonly property var effectiveControlCenterGroupOrder: getEffectiveControlCenterGroupOrder()
+     readonly property var controlCenterRenderModel: getControlCenterRenderModel()
+     readonly property var visibleControlGroups: controlCenterRenderModel.filter(entry => entry.visible)
+ 
+     onIsVerticalOrientationChanged: root.clearInteractionRefs()
+ 
++    readonly property string inputMethodGlyph: ({
++            "mozc": "あ",
++            "pinyin": "拼",
++            "hangul": "한"
++        })[Fcitx5Service.currentIM] ?? "A"
++
++    Component.onCompleted: Fcitx5Service.consumers++
++    Component.onDestruction: Fcitx5Service.consumers--
++
+     onWheel: function (wheelEvent) {
+@@ -324,6 +333,8 @@
+ 
+     function isGroupVisible(groupId) {
+         switch (groupId) {
++        case "inputMethod":
++            return Fcitx5Service.available;
+         case "screenSharing":
+             return root.showScreenSharingIcon && NiriService.hasCasts;
+         case "network":
+@@ -487,10 +498,19 @@
+                             root.refreshInteractionRefs();
+                         }
+ 
++                        StyledText {
++                            anchors.centerIn: parent
++                            visible: verticalGroupItem.modelData.id === "inputMethod"
++                            text: root.inputMethodGlyph
++                            font.pixelSize: Math.round(root.vIconSize * 0.8)
++                            font.weight: Theme.fontWeightMedium
++                            color: Theme.widgetIconColor
++                        }
++
+                         DIcon {
+                             id: vIconOnlyItem
+                             anchors.centerIn: parent
+-                            visible: !verticalGroupItem.modelData.composite
++                            visible: !verticalGroupItem.modelData.composite && verticalGroupItem.modelData.id !== "inputMethod"
+                             name: {
+                                 switch (verticalGroupItem.modelData.id) {
+                                 case "screenSharing":
+@@ -671,11 +691,20 @@
+                             root.refreshInteractionRefs();
+                         }
+ 
++                        StyledText {
++                            anchors.centerIn: parent
++                            visible: horizontalGroupItem.modelData.id === "inputMethod"
++                            text: root.inputMethodGlyph
++                            font.pixelSize: Math.round(root.getControlCenterIconSize() * 0.8)
++                            font.weight: Theme.fontWeightMedium
++                            color: Theme.widgetIconColor
++                        }
++
+                         DIcon {
+                             id: iconOnlyItem
+                             anchors.verticalCenter: parent.verticalCenter
+                             anchors.left: parent.left
+-                            visible: !horizontalGroupItem.modelData.composite
++                            visible: !horizontalGroupItem.modelData.composite && horizontalGroupItem.modelData.id !== "inputMethod"
+                             name: {
+                                 switch (horizontalGroupItem.modelData.id) {
+                                 case "screenSharing":
+--- a/Modules/DBar/Widgets/SystemTrayBar.qml	2026-12-16 00:00:00.000000000 +0000
++++ b/Modules/DBar/Widgets/SystemTrayBar.qml	2026-12-16 00:00:00.000000000 +0000
+@@ -29,7 +29,7 @@
+     property real configuredIconSpacing: Math.max(0, SettingsData.widgetOption("systemTray", widgetData, "trayIconSpacing"))
+     property real sectionAvailablePrimarySize: 0
+     readonly property var hiddenTrayIds: TrayMenuManager.envHiddenTrayIds
+-    readonly property var allTrayItems: TrayMenuManager.filterHidden(SystemTray.items.values)
++    readonly property var allTrayItems: TrayMenuManager.filterHidden(SystemTray.items.values).filter(item => item?.id !== "Fcitx")
+     function getTrayItemKey(item) {
+         return TrayMenuManager.getTrayItemKey(item, root.allTrayItems);
+     }

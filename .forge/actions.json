@@ -1,0 +1,8 @@
+{
+	"on": {
+		"push": {
+			"main": { "busy": "cancel", "run": "@ci" },
+			"*/**": { "busy": "cancel", "run": "@ci" }
+		}
+	}
+}

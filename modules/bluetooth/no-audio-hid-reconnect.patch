@@ -1,0 +1,12 @@
+--- a/profiles/input/device.c	2026-12-16 00:00:00.000000000 +0000
++++ b/profiles/input/device.c	2026-12-16 00:00:00.000000000 +0000
+@@ -1429,6 +1429,9 @@
+ 	if (classic_bonded_only && !input_device_bonded(idev))
+ 		return;
+ 
++	if (btd_device_get_service(idev->device, A2DP_SINK_UUID))
++		return;
++
+ 	/* Only attempt an auto-reconnect when the device is required to
+ 	 * accept reconnections from the host.
+ 	 */

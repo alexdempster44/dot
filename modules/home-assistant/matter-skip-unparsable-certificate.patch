@@ -1,0 +1,15 @@
+--- a/matter_server/server/helpers/paa_certificates.py	2026-12-17 00:00:00.000000000 +0000
++++ b/matter_server/server/helpers/paa_certificates.py	2026-12-17 00:00:00.000000000 +0000
+@@ -71,7 +71,11 @@
+             # via Slack.
+             warnings.simplefilter("ignore", CryptographyDeprecationWarning)
+ 
+-        cert = x509.load_pem_x509_certificate(pem_certificate.encode())
++        try:
++            cert = x509.load_pem_x509_certificate(pem_certificate.encode())
++        except ValueError:
++            LOGGER.warning("Skipping unparsable certificate '%s'.", subject)
++            return False
+ 
+     ski: x509.SubjectKeyIdentifier = cert.extensions.get_extension_for_class(
+         x509.SubjectKeyIdentifier

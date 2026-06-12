@@ -1,0 +1,15 @@
+format = "$all${custom.op}${custom.sudo}$character"
+
+[custom.op]
+when = 't=$(cat "$XDG_RUNTIME_DIR/op-session" 2>/dev/null); ! op whoami ${t:+--session "$t"} >/dev/null 2>&1'
+shell = ["sh"]
+symbol = "󰌾"
+style = "blue"
+format = "[$symbol]($style) "
+
+[custom.sudo]
+when = "sudo -Nnv 2>/dev/null"
+shell = ["sh"]
+symbol = "󰒃"
+style = "yellow"
+format = "[$symbol]($style) "

@@ -1,0 +1,6 @@
+result
+result-*
+/modules/wallpapers/render/target/
+/*.qcow2
+
+/my.justfile
